@@ -1,10 +1,12 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import { Celebration } from '@/components/Celebration';
+import { ChoiceGrid } from '@/components/ChoiceGrid';
 import { ScreenFrame } from '@/components/ScreenFrame';
 import type { Sticker } from '@/content/stickers';
-import { createQuestion, scoreRound } from '@/features/numberJungle/gameLogic';
+import { createQuestion } from '@/features/numberJungle/gameLogic';
+import { scoreRound } from '@/features/rewards';
 import { useProgress } from '@/state/ProgressContext';
 import { colors } from '@/theme/colors';
 import { text } from '@/theme/text';
@@ -50,23 +52,7 @@ export default function NumberJungleScreen() {
           <Text accessibilityLiveRegion="polite" style={styles.message}>
             {tried.length === 0 ? 'Take your time and pick an answer.' : `Good try! Here’s a hint: ${question.hint}`}
           </Text>
-          <View style={styles.choices}>
-            {question.choices.map(choice => {
-              const wasTried = tried.includes(choice);
-              return (
-                <Pressable
-                  key={choice}
-                  accessibilityRole="button"
-                  accessibilityLabel={`Answer ${choice}`}
-                  accessibilityState={{ disabled: wasTried }}
-                  disabled={wasTried}
-                  onPress={() => choose(choice)}
-                  style={[styles.choice, wasTried && styles.tried]}>
-                  <Text style={styles.choiceText}>{choice}</Text>
-                </Pressable>
-              );
-            })}
-          </View>
+          <ChoiceGrid choices={question.choices} tried={tried} onChoose={choose} />
         </>
       )}
     </ScreenFrame>
@@ -78,8 +64,4 @@ const styles = StyleSheet.create({
   baskets: { width: '100%', flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 10 },
   basket: { width: 118, backgroundColor: colors.cream, borderRadius: 18, borderWidth: 2, borderColor: '#E4AF25', padding: 10, fontSize: 26, lineHeight: 34, textAlign: 'center' },
   message: { ...text.body, minHeight: 50 },
-  choices: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 14 },
-  choice: { width: 130, minHeight: 72, borderRadius: 24, backgroundColor: colors.sunshine, borderWidth: 3, borderColor: '#E4AF25', alignItems: 'center', justifyContent: 'center' },
-  tried: { backgroundColor: colors.mist, borderColor: colors.mist, opacity: 0.6 },
-  choiceText: { color: colors.navy, fontSize: 28, fontWeight: '800' },
 });

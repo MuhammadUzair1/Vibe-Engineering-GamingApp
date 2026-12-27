@@ -19,15 +19,16 @@ This folder (`Class 10/`) is the root of the project's git repo (GitHub: `Vibe-E
 - Game rules are pure and take an injectable random function: `src/features/<game>/gameLogic.ts`, `src/features/difficulty.ts` (level changes), and `src/features/rewards.ts` (`applyRound` adds stars, stickers, and level in one step).
 - Screens change progress only through `useProgress()` in `src/state/ProgressContext.tsx`, which also queues device writes.
 - `src/state/progress.ts` defines the saved data, under the key `@adventure-academy/progress-v1`. `upgradeProgress` fills in fields missing from older saves; extend it whenever the saved shape changes.
-- Stickers and card pictures are data in `src/content/`.
+- Stickers, card pictures, words, and sentences are data in `src/content/`.
 
-To add a game: add its `GameId` and default in `progress.ts`, its rules in `src/features/`, a route, an entry in the `islands` list in `src/app/index.tsx`, and a sticker.
+To add a game: add its `GameId`, default, and `upgradeProgress` line in `progress.ts`, its rules in `src/features/`, a route, an entry in the `islands` list in `src/app/index.tsx`, and a sticker.
 
 ## Things that are easy to break
 
 - "Explorer level" (every 3 rounds, all games) is separate from each game's puzzle level (1–3, from recent results).
 - Memory Garden has no timer on purpose: a mismatched pair stays visible until the next card is picked.
 - Memory Garden boards must fill rows of four, and level 3 products must not repeat, or a card would have two valid partners.
+- Word Beach accepts only the listed word, so don't add words with a common anagram (ocean/canoe) or sentences where two choices make sense.
 - In tests, don't pass an async callback to `waitFor`; with Expo Router's fake timers it stops later updates from rendering. Flush with `await act(async () => {})` instead.
 
 ## Decisions

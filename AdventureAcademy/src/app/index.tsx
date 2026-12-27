@@ -12,6 +12,7 @@ import { text } from '@/theme/text';
 const islands: { id: GameId; name: string; emoji: string; description: string; action: string; href: Href }[] = [
   { id: 'numberJungle', name: 'Number Jungle', emoji: '🌴 🦜 🐒', description: 'Solve number puzzles for the jungle animals.', action: 'Explore the jungle', href: '/number-jungle' },
   { id: 'memoryGarden', name: 'Memory Garden', emoji: '🌻 🐝 🦋', description: 'Turn over cards and find the matching pairs.', action: 'Enter the garden', href: '/memory-garden' },
+  { id: 'wordBeach', name: 'Word Beach', emoji: '🏖️ 🐚 🦀', description: 'Unscramble words and finish sentences.', action: 'Go to the beach', href: '/word-beach' },
 ];
 
 export default function HomeScreen() {
@@ -34,8 +35,8 @@ export default function HomeScreen() {
         </View>
       ))}
       <View style={styles.locked}>
-        <Text style={text.heading}>🔒 New islands are growing</Text>
-        <Text style={text.body}>Word Beach · Shape Mountain</Text>
+        <Text style={text.heading}>🔒 A new island is growing</Text>
+        <Text style={text.body}>Shape Mountain</Text>
       </View>
       <AppButton label="Visit my treehouse" tone="secondary" onPress={() => router.push('/treehouse')} />
       <Pressable

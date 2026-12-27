@@ -4,7 +4,7 @@ import type { Level, RoundResult } from '@/features/difficulty';
 
 export const PROGRESS_KEY = '@adventure-academy/progress-v1';
 
-export type GameId = 'numberJungle' | 'memoryGarden';
+export type GameId = 'numberJungle' | 'memoryGarden' | 'wordBeach';
 export type GameProgress = { rounds: number; level: Level; recent: RoundResult[] };
 export type Progress = {
   stars: number;
@@ -20,11 +20,11 @@ export const initialProgress: Progress = {
   roundsPlayed: 0,
   stickers: [],
   musicEnabled: false,
-  games: { numberJungle: newGame, memoryGarden: newGame },
+  games: { numberJungle: newGame, memoryGarden: newGame, wordBeach: newGame },
 };
 
 /** Fills in fields that older saves don't have. Saves without `games` only ever contain Number Jungle rounds. */
-export function upgradeProgress(saved: Partial<Progress>): Progress {
+export function upgradeProgress(saved: Partial<Omit<Progress, 'games'>> & { games?: Partial<Progress['games']> }): Progress {
   const numberJungle = saved.games ? newGame : { ...newGame, rounds: saved.roundsPlayed ?? 0 };
   return {
     ...initialProgress,
@@ -32,6 +32,7 @@ export function upgradeProgress(saved: Partial<Progress>): Progress {
     games: {
       numberJungle: { ...numberJungle, ...saved.games?.numberJungle },
       memoryGarden: { ...newGame, ...saved.games?.memoryGarden },
+      wordBeach: { ...newGame, ...saved.games?.wordBeach },
     },
   };
 }

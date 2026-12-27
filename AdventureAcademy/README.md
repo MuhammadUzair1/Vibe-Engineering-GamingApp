@@ -6,6 +6,7 @@ A child-safe, offline-first Expo game for ages 8–12.
 
 - Number Jungle: multiplication, division, and two-step puzzles, with hints after a wrong answer
 - Memory Garden: find matching pictures, then match multiplications to their answers
+- Word Beach: unscramble words from a picture or clue, then choose the word that completes a sentence
 - Three puzzle levels per game that adjust gently to recent results
 - Explorer levels, stars, and a sticker shelf in the treehouse
 - Local-only progress, puzzle levels, stickers, and music preference

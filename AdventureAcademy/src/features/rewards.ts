@@ -6,6 +6,11 @@ export const ROUNDS_PER_EXPLORER_LEVEL = 3;
 
 export type RoundOutcome = { stars: number; result: RoundResult };
 
+/** Scores a puzzle that was answered correctly. `attempts` includes the correct one. */
+export function scoreRound(attempts: number): RoundOutcome {
+  return { stars: attempts === 1 ? 3 : 2, result: attempts === 1 ? 'strong' : attempts === 2 ? 'steady' : 'tricky' };
+}
+
 export function explorerLevel(roundsPlayed: number): number {
   return Math.floor(roundsPlayed / ROUNDS_PER_EXPLORER_LEVEL) + 1;
 }

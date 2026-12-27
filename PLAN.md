@@ -15,7 +15,7 @@
 
 1. **Number Jungle** (built) — solve multiplication, division, and two-step number puzzles.
 2. **Memory Garden** (built) — turn over cards to find matching pictures, then match multiplications to their answers.
-3. **Word Beach** (next) — needs a design for ages 8–12; the original idea, matching a picture to its first letter, is too easy.
+3. **Word Beach** (built) — unscramble words from a picture or a written clue, then choose the word that completes a sentence.
 4. **Shape Mountain** (next) — needs a design for ages 8–12; the original idea, dragging a shape to its outline, is too easy.
 
 ## Audience and safety principles
@@ -84,8 +84,8 @@ Status as of 27 December 2026. Checked items are built and covered by automated 
 - [x] Add Memory Garden, with three levels.
 - [x] Add gentle difficulty progression based on recent results.
 - [x] Add the hold-to-open parent area with a confirmed progress reset.
-- [ ] Design and add Word Beach for ages 8–12. **Next.**
-- [ ] Design and add Shape Mountain for ages 8–12.
+- [x] Add Word Beach, with three levels.
+- [ ] Design and add Shape Mountain for ages 8–12. **Next.**
 - [ ] Add treehouse decorating (the sticker shelf is built).
 - [ ] Add a player profile with a nickname and avatar.
 - [ ] Add sound effects and vibration, each with its own control.

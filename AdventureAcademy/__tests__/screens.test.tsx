@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act, fireEvent } from '@testing-library/react-native';
 import { renderRouter, screen } from 'expo-router/testing-library';
 
+import { pictureWords, sentences } from '@/content/words';
 import { PROGRESS_KEY } from '@/state/progress';
 
 
@@ -84,4 +85,28 @@ test('the treehouse shows stickers from an older save', async () => {
   await open('/treehouse');
   await screen.findByText('Jungle Leaf found!');
   screen.getByText('Finish 3 Memory Garden rounds');
+});
+
+test('Word Beach unscrambles a word from its picture', async () => {
+  await open('/word-beach');
+  const picture = await screen.findByLabelText('Picture clue');
+  const { word } = pictureWords.find(item => item.emoji === picture.props.children)!;
+  for (const letter of word.toUpperCase()) await fireEvent.press(screen.getAllByLabelText(`Letter ${letter}`)[0]);
+  screen.getByText(/You earned 3 stars/);
+  expect(await saved()).toMatchObject({ stars: 3, games: { wordBeach: { rounds: 1, recent: ['strong'] } } });
+  await fireEvent.press(screen.getByText('Next word'));
+  screen.getByText('Tap the letters in order.');
+});
+
+test('Word Beach level 3 gives the meaning as a hint after a wrong word', async () => {
+  const games = { wordBeach: { rounds: 4, level: 3, recent: [] } };
+  await AsyncStorage.setItem(PROGRESS_KEY, JSON.stringify({ stars: 0, roundsPlayed: 4, stickers: [], musicEnabled: false, games }));
+  await open('/word-beach');
+  await screen.findByText('Finish the sentence');
+  const shown = screen.getByText(/_____/).props.children as string;
+  const { answer, wrong, meaning } = sentences.find(item => item.sentence.replace('___', '_____') === shown)!;
+  await fireEvent.press(screen.getByLabelText(`Answer ${wrong[0]}`));
+  screen.getByText(new RegExp(`hint: the word means “${meaning}”`));
+  await fireEvent.press(screen.getByLabelText(`Answer ${answer}`));
+  screen.getByText(/You earned 2 stars/);
 });

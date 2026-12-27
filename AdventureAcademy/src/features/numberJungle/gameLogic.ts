@@ -1,5 +1,4 @@
 import type { Level } from '@/features/difficulty';
-import type { RoundOutcome } from '@/features/rewards';
 import { randomInt, shuffle, type Random } from '@/utils/random';
 
 export type Question = {
@@ -69,9 +68,4 @@ export function createQuestion(level: Level, random: Random = Math.random): Ques
   if (level === 1) return multiplication(random);
   if (level === 2) return division(random);
   return twoSteps(random);
-}
-
-/** Scores a correctly answered round. `attempts` includes the correct one. */
-export function scoreRound(attempts: number): RoundOutcome {
-  return { stars: attempts === 1 ? 3 : 2, result: attempts === 1 ? 'strong' : attempts === 2 ? 'steady' : 'tricky' };
 }

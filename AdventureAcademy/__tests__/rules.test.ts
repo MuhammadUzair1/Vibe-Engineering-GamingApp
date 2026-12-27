@@ -1,7 +1,9 @@
 import { nextDifficulty, type Level } from '@/features/difficulty';
 import { createBoard, flipCard, isComplete, isFaceUp, PAIRS_BY_LEVEL, scoreBoard, type Board } from '@/features/memoryGarden/gameLogic';
-import { createQuestion, scoreRound } from '@/features/numberJungle/gameLogic';
-import { applyRound, explorerLevel, roundsToNextExplorerLevel } from '@/features/rewards';
+import { createQuestion } from '@/features/numberJungle/gameLogic';
+import { applyRound, explorerLevel, roundsToNextExplorerLevel, scoreRound } from '@/features/rewards';
+import { createPuzzle, emptySpelling, placeTile, takeBack, type UnscramblePuzzle } from '@/features/wordBeach/gameLogic';
+import { clueWords, pictureWords, sentences } from '@/content/words';
 import { initialProgress, upgradeProgress } from '@/state/progress';
 
 const levels: Level[] = [1, 2, 3];
@@ -91,6 +93,54 @@ describe('Memory Garden', () => {
   });
 });
 
+describe('Word Beach', () => {
+  const shell: UnscramblePuzzle = { kind: 'unscramble', word: 'shell', emoji: null, clue: '', tiles: ['l', 'e', 's', 'l', 'h'] };
+  const place = (tiles: number[], from = emptySpelling) => tiles.reduce((state, tile) => placeTile(shell, state, tile), from);
+
+  test.each([1, 2] as const)('level %i scrambles every letter of the word and never shows the answer', level => {
+    for (let seed = 0; seed < 500; seed++) {
+      const puzzle = createPuzzle(level, [], seeded(seed)) as UnscramblePuzzle;
+      expect([...puzzle.tiles].sort()).toEqual([...puzzle.word].sort());
+      expect(puzzle.tiles.join('')).not.toBe(puzzle.word);
+    }
+  });
+
+  test('no two words to unscramble share the same letters', () => {
+    const letters = [...pictureWords, ...clueWords].map(({ word }) => [...word].sort().join(''));
+    expect(new Set(letters).size).toBe(letters.length);
+  });
+
+  test('every sentence has one gap and four different choices', () => {
+    for (const { sentence, answer, wrong } of sentences) {
+      expect(sentence.split('___')).toHaveLength(2);
+      expect(new Set([answer, ...wrong]).size).toBe(4);
+    }
+  });
+
+  test('words the player has just seen are not repeated', () => {
+    const avoid = pictureWords.slice(1).map(item => item.word);
+    for (let seed = 0; seed < 50; seed++) expect(createPuzzle(1, avoid, seeded(seed)).word).toBe(pictureWords[0].word);
+  });
+
+  test('repeated letters can be used in either order', () => {
+    expect(place([2, 4, 1, 0, 3])).toMatchObject({ solved: true, attempts: 1 });
+    expect(place([2, 4, 1, 3, 0])).toMatchObject({ solved: true, attempts: 1 });
+  });
+
+  test('a wrong word keeps its correct start, reveals one letter, and can still be solved', () => {
+    const wrong = place([2, 1, 4, 0, 3]);
+    expect(wrong).toEqual({ placed: [2, 4], locked: 2, attempts: 1, solved: false });
+    expect(takeBack(wrong)).toBe(wrong);
+    expect(place([1, 0, 3], wrong)).toMatchObject({ solved: true, attempts: 2 });
+  });
+
+  test('taking back removes the last letter, and used tiles are ignored', () => {
+    const two = place([2, 4]);
+    expect(placeTile(shell, two, 4)).toBe(two);
+    expect(takeBack(two).placed).toEqual([2]);
+  });
+});
+
 describe('difficulty and rewards', () => {
   test('level changes only after two matching results in a row', () => {
     expect(nextDifficulty(1, [], 'strong')).toEqual({ level: 1, recent: ['strong'] });
@@ -123,7 +173,13 @@ describe('difficulty and rewards', () => {
     const old = { stars: 14, roundsPlayed: 5, stickers: ['jungle-leaf'], musicEnabled: true };
     expect(upgradeProgress(old)).toEqual({
       ...old,
-      games: { numberJungle: { rounds: 5, level: 1, recent: [] }, memoryGarden: { rounds: 0, level: 1, recent: [] } },
+      games: { numberJungle: { rounds: 5, level: 1, recent: [] }, memoryGarden: { rounds: 0, level: 1, recent: [] }, wordBeach: { rounds: 0, level: 1, recent: [] } },
     });
+  });
+
+  test('saves made before Word Beach keep their game levels', () => {
+    const { wordBeach, ...games } = { ...initialProgress.games, memoryGarden: { rounds: 7, level: 3 as const, recent: [] } };
+    const upgraded = upgradeProgress({ ...initialProgress, games });
+    expect(upgraded.games).toEqual({ ...games, wordBeach });
   });
 });
