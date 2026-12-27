@@ -1,83 +1,50 @@
-This is an Expo/React Native mobile application. Prioritize mobile-first patterns, performance, and cross-platform compatibility.
+# Adventure Academy — agent instructions
 
-## Expo has changed — do not trust your training data
+This folder (`Class 10/`) is the root of the project's git repo (GitHub: `Vibe-Engineering-GamingApp`). The Expo app lives in `AdventureAcademy/`; run all app commands from there. The repo sits inside a larger course workspace (`Saylani/`) that is a separate git repo with unrelated projects, so check which repo you are in before any git operation.
 
-Expo ships breaking changes every SDK release. APIs you remember are likely renamed, moved, or removed. Before writing any code that touches an Expo SDK, Expo Services, or React Native API:
+## Commands (run from `AdventureAcademy/`)
 
-1. Run `npx @expo/agent-cli docs:search <query>`.
-2. If the CLI can't find docs for this SDK, use the major version of `expo` in `package.json` to fetch `https://docs.expo.dev/versions/v<major>.0.0/`.
-3. For anything else, fetch https://docs.expo.dev/llms.txt — an index of all Expo docs with corrections to common LLM misconceptions. Follow its links to the specific page you need; never answer from memory.
+- `npm.cmd install --cache .npm-cache` — install (uses the local cache)
+- `npm.cmd start` — Expo dev server (`android`, `ios`, `web` scripts also exist)
+- `npx.cmd tsc --noEmit` — type check (strict TS)
+- `npx.cmd @expo/agent-cli install <pkg>` — add a dependency at an SDK-compatible version; never use npm/yarn/pnpm/bun add
+- `npx.cmd @expo/agent-cli smoke --android` — gate: bundles and launches without errors
 
-## Navigation & Routing
+- `npm.cmd test` — all tests; `npx.cmd jest rules` runs one file, and `-t "name"` runs one test
+- `npm.cmd run lint` — ESLint
 
-- Use **Expo Router** for all navigation. Routes live in `src/app/` — every file there is a screen, `_layout.tsx` files define navigators. Keep non-route code (components, hooks, utils) outside `src/app/`.
-- Import `Link`, `router`, and `useLocalSearchParams` from `expo-router`.
-- Docs: https://docs.expo.dev/router/introduction.md
+## Architecture
 
-## Expo Services
+- Routes live in `src/app/` (Expo Router). `_layout.tsx` loads saved progress before showing any screen. `parent.tsx` contains its own hold-to-open gate, so a deep link can't skip it.
+- Game rules are pure and take an injectable random function: `src/features/<game>/gameLogic.ts`, `src/features/difficulty.ts` (level changes), and `src/features/rewards.ts` (`applyRound` adds stars, stickers, and level in one step).
+- Screens change progress only through `useProgress()` in `src/state/ProgressContext.tsx`, which also queues device writes.
+- `src/state/progress.ts` defines the saved data, under the key `@adventure-academy/progress-v1`. `upgradeProgress` fills in fields missing from older saves; extend it whenever the saved shape changes.
+- Stickers and card pictures are data in `src/content/`.
 
-- Use Expo Build (`eas build`, formerly EAS Build) to build and sign the app in the cloud without local Xcode or Android Studio.
-- Use Expo Submit (`eas submit`, formerly EAS Submit) to submit builds to the app stores.
-- Use Expo Update (`eas update`, formerly EAS Update) to ship over-the-air updates.
+To add a game: add its `GameId` and default in `progress.ts`, its rules in `src/features/`, a route, an entry in the `islands` list in `src/app/index.tsx`, and a sticker.
 
-Run EAS CLI as `bunx eas-cli <command>` in Bun projects or `npx eas-cli@latest <command>` otherwise. Use that form wherever the docs show `eas <command>`.
-Docs: https://docs.expo.dev/eas/index.md
+## Things that are easy to break
 
-## Rules
+- "Explorer level" (every 3 rounds, all games) is separate from each game's puzzle level (1–3, from recent results).
+- Memory Garden has no timer on purpose: a mismatched pair stays visible until the next card is picked.
+- Memory Garden boards must fill rows of four, and level 3 products must not repeat, or a card would have two valid partners.
+- In tests, don't pass an async callback to `waitFor`; with Expo Router's fake timers it stops later updates from rendering. Flush with `await act(async () => {})` instead.
 
-- If `ios/` and `android/` directories do not exist, they are generated (Continuous Native Generation). Never create or edit them by hand — configure native behavior in `app.json` and config plugins.
-- Expo Go only includes its bundled native modules. After adding a library, run `npx @expo/agent-cli status` to learn whether the app is compatible with Expo Go or needs a development build.
-- Install packages with `npx @expo/agent-cli install <package>`, never with npm, yarn, pnpm, or bun add. It resolves SDK-compatible versions.
-- Before you declare a task done, run `npx @expo/agent-cli typecheck` and `npx @expo/agent-cli lint`.
-- Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies.
+## Decisions
 
-<!-- BEGIN EXPO AGENT CLI MANAGED BLOCK -->
-<!-- Generated by `npx @expo/agent-cli agents:setup`. Everything inside the markers is overwritten on the next run. -->
+- Players are aged 8–12.
+- Routes go in `src/app/`.
 
-## Commands
+## Expo-specific (from `AdventureAcademy/AGENTS.md`)
 
-For the operations listed below, use `@expo/agent-cli` in place of the equivalent commands elsewhere in this file or in loaded skills. Use `bunx` instead of `npx` when `bun.lock` is present.
+- Expo ships breaking changes each SDK. Before touching Expo/RN APIs, run `npx @expo/agent-cli docs:search <query>`; never answer from memory.
+- `ios/` and `android/` do not exist (Continuous Native Generation). Configure native behavior in `app.json`, never hand-edit native folders.
+- After adding a library, run `npx @expo/agent-cli status` to check Expo Go compatibility.
+- Before declaring a task done, run `npx @expo/agent-cli typecheck` and `npx @expo/agent-cli lint`.
 
-- `npx @expo/agent-cli status` — the SDK version, the native directories, whether Expo Go can run the app, and suggested next steps
-- `npx @expo/agent-cli install <pkg>` — install a package at the version this SDK wants, and report what it changes natively. `install --fix` repairs incompatible versions.
-- `npx @expo/agent-cli dev --ios` (or `--android` or `--web`) — get the app onto a device: it prints the plan, then runs it, and builds only when the project needs a build. Add `--plan` to print the steps without running them.
-- If Metro is running when you add a platform-specific file (such as `*.web.ts`) or add, edit, or remove Metro config, run `npx @expo/agent-cli dev:stop` and repeat the original dev or start command before checking the app.
-- `npx @expo/agent-cli smoke --ios` (or `--android`) — the gate before you are done: the dev server bundles, the app is up, and nothing threw. It also saves a screenshot of the app and prints its path; open it to check what the screen shows.
+## Child-safety guardrails (from `PLAN.md` / `README.md`)
 
-For everything else, run `npx @expo/agent-cli help workflow`: the other commands in order, the exit codes, and the `--json` contract. `npx @expo/agent-cli help <command>` gives the options and examples of one command.
-
-## Expo docs
-
-- `npx @expo/agent-cli docs:search <query>` detects the project’s SDK, downloads missing docs, and returns ranked matches with local file paths and line numbers.
-- `npx @expo/agent-cli docs:sync` downloads or refreshes the docs without a search.
-
-Both commands print the docs root and the selected SDK’s API reference directory. Skip other SDKs under `versions/`. Prefer local files over web requests. For `https://docs.expo.dev/<path>.md`, open `<path>.md` under the docs root.
-
-## Devices
-
-Each worktree gets its own device: `dev` and `smoke` create or reuse a simulator or emulator bound to this worktree, and `navigate` and the `runtime:*` commands use that device. Agents in parallel worktrees do not share one.
-Run `npx @expo/agent-cli dev --ios` (or `--android`) before `navigate`, `runtime:reload` or `runtime:stop`, or they refuse with `NO_BOUND_DEVICE` and name the command. Never boot, shut down or delete a simulator named `agent-cli …` yourself, and never kill an emulator instance started with `-read-only`; it may be bound to another worktree.
-
-## Expo skills
-
-For work on Expo apps or Expo Services, start with the `expo-overview` skill. If unavailable, ask the user whether to run `npx @expo/agent-cli agents:setup` to install Expo skills for their user account. Then read any relevant package skills listed below.
-
-<!-- BEGIN EXPO PACKAGE SKILLS -->
-
-## Package skills
-
-No package skills are available.
-
-Run `npx @expo/agent-cli skills:sync` after changing dependencies to refresh this index. Run `npx @expo/agent-cli skills:list` to see available package skills.
-
-<!-- END EXPO PACKAGE SKILLS -->
-
-Commands end with a `Suggested next:` section — suggested follow-up commands, not required steps. Run one only when it serves your current goal.
-
-## Feedback
-
-If an Expo tool, skill, or doc leaves you guessing, forces a workaround, or gives incorrect guidance, offer to send feedback with `npx @expo/agent-cli feedback`.
-
-Never include secrets or personal data. Show the user the message and get their consent before sending. If they decline, do not ask again this session.
-
-<!-- END EXPO AGENT CLI MANAGED BLOCK -->
+- No ads, chat, social features, external links, location collection, or behavioral tracking.
+- No purchases in the first release; add a parental gate before any future purchase or external action.
+- Never punish mistakes; calm encouragement, hints, retries.
+- Large touch targets, short instructions, high contrast, no time pressure.
