@@ -1,15 +1,16 @@
 # Adventure Academy
 
-A child-safe, offline-first Expo game for ages 5–8.
+A child-safe, offline-first Expo game for ages 8–12.
 
 ## Current playable slice
 
-- Number Jungle counting game with gentle retry feedback
-- Explorer levels, a three-round quest, island trail, and celebration moments
-- Local-only stars, rounds, stickers, and music preference
-- Treehouse collection view and Jungle Leaf sticker reward
-- Optional looping jungle music with a large in-game toggle
-- Long-press parent area with a progress reset control
+- Number Jungle: multiplication, division, and two-step puzzles, with hints after a wrong answer
+- Memory Garden: find matching pictures, then match multiplications to their answers
+- Three puzzle levels per game that adjust gently to recent results
+- Explorer levels, stars, and a sticker shelf in the treehouse
+- Local-only progress, puzzle levels, stickers, and music preference
+- Optional looping jungle music
+- Hold-to-open parent area with a confirmed progress reset
 
 ## Run locally
 
@@ -17,6 +18,8 @@ A child-safe, offline-first Expo game for ages 5–8.
 npm.cmd install --cache .npm-cache
 npm.cmd start
 ```
+
+Run the checks with `npm.cmd test`, `npm.cmd run lint`, and `npm.cmd run typecheck`.
 
 Scan the Expo QR code with Expo Go on Android/iOS, or run the Android/iOS scripts with a configured emulator.
 
